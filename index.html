@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProtocolGenome — Protocol Launch Intelligence</title>
+  <style>
+    :root {
+      --bg: #0C111D;
+      --surface: #151B28;
+      --surface-2: #101724;
+      --surface-3: #1B2333;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.22);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --primary: #4338CA;
+      --secondary: #6366F1;
+      --accent: #F59E0B;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --error: #EF4444;
+      --info: #3B82F6;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+      --radius: 12px;
+      --radius-lg: 16px;
+      --sidebar: 248px;
+      --content-max: 1280px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { min-height: 100vh; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .app {
+      display: grid;
+      grid-template-columns: var(--sidebar) 1fr;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top right, rgba(67, 56, 202, 0.16), transparent 22%),
+        radial-gradient(circle at bottom left, rgba(245, 158, 11, 0.08), transparent 18%),
+        var(--bg);
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      height: 100vh;
+      border-right: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(21,27,40,0.95), rgba(12,17,29,0.98));
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 8px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 10px 20px rgba(67,56,202,0.35);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.2;
+    }
+
+    .brand-text p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .nav-group-title,
+    .side-section-title {
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin: 0 8px 8px;
+    }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 12px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(99, 102, 241, 0.08);
+      border-color: rgba(99, 102, 241, 0.16);
+      transform: translateX(2px);
+    }
+
+    .nav-btn.active {
+      background: rgba(67, 56, 202, 0.18);
+      border-color: rgba(99, 102, 241, 0.32);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .nav-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: rgba(255,255,255,0.05);
+      display: grid;
+      place-items: center;
+      color: #c7d2fe;
+      font-size: 14px;
+      flex: 0 0 auto;
+    }
+
+    .nav-label-wrap { min-width: 0; }
+    .nav-label { display: block; font-size: 14px; font-weight: 600; }
+    .nav-sub { display: block; font-size: 11px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-count {
+      color: var(--muted);
+      font-size: 11px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+      padding: 4px 7px;
+      border-radius: 999px;
+      flex: 0 0 auto;
+    }
+
+    .side-card {
+      background: rgba(21,27,40,0.82);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .status-stack {
+      display: grid;
+      gap: 10px;
+    }
+
+    .agent-line {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .agent-meta small,
+    .tiny,
+    .helper {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .agent-name { font-size: 13px; font-weight: 600; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .badge-success { background: rgba(16,185,129,0.14); color: var(--success); border-color: rgba(16,185,129,0.2); }
+    .badge-warning { background: rgba(245,158,11,0.14); color: var(--warning); border-color: rgba(245,158,11,0.2); }
+    .badge-error { background: rgba(239,68,68,0.14); color: var(--error); border-color: rgba(239,68,68,0.2); }
+    .badge-info { background: rgba(59,130,246,0.14); color: var(--info); border-color: rgba(59,130,246,0.2); }
+    .badge-primary { background: rgba(99,102,241,0.14); color: #c7d2fe; border-color: rgba(99,102,241,0.2); }
+
+    .budget-box {
+      display: grid;
+      gap: 10px;
+    }
+
+    .progress {
+      height: 10px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .progress > span {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      border-radius: inherit;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      display: grid;
+      gap: 10px;
+    }
+
+    .main {
+      padding: 28px;
+      width: 100%;
+    }
+
+    .main-inner {
+      max-width: var(--content-max);
+      margin: 0 auto;
+      display: grid;
+      gap: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 6px 0 0;
+    }
+
+    .page-kicker {
+      margin: 0 0 8px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #a5b4fc;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 36px;
+      line-height: 1.15;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .page-summary {
+      margin: 10px 0 0;
+      color: var(--muted);
+      max-width: 800px;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: opacity 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: transparent; color: var(--text); border-color: rgba(148,163,184,0.28); }
+    .btn-ghost { background: rgba(255,255,255,0.04); color: var(--text); border-color: rgba(255,255,255,0.06); }
+
+    .metrics-grid,
+    .cards-grid,
+    .memo-grid,
+    .two-col,
+    .three-col,
+    .chart-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .metrics-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .cards-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .memo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .two-col { grid-template-columns: 1.15fr 0.85fr; }
+    .three-col { grid-template-columns: 1.2fr 1fr 1fr; }
+    .chart-grid { grid-template-columns: 1fr 1fr; }
+
+    .card {
+      background: linear-gradient(180deg, rgba(21,27,40,0.95), rgba(17,23,36,0.96));
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      transition: all 0.2s ease;
+      min-width: 0;
+    }
+
+    .card:hover {
+      border-color: rgba(67, 56, 202, 0.28);
+      box-shadow: 0 14px 34px rgba(0,0,0,0.3);
+    }
+
+    .card h3,
+    .card h4,
+    .section-title {
+      margin: 0;
+    }
+
+    .section-title {
+      font-size: 22px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+
+    .section-subtitle,
+    .card p,
+    .subtle {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .metric-card {
+      padding: 18px 18px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric-card::after {
+      content: "";
+      position: absolute;
+      inset: auto -20px -20px auto;
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(99,102,241,0.16), transparent 65%);
+      pointer-events: none;
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 10px;
+    }
+
+    .metric-value {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 0 0 8px;
+    }
+
+    .metric-delta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .segmented,
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill,
+    .filter-chip {
+      border: 1px solid rgba(148,163,184,0.16);
+      background: rgba(255,255,255,0.03);
+      color: var(--muted);
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .filter-chip.active,
+    .pill.active {
+      color: #fff;
+      background: rgba(67,56,202,0.22);
+      border-color: rgba(99,102,241,0.3);
+    }
+
+    .feed-list,
+    .memo-list,
+    .agent-cards,
+    .insight-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .feed-item {
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px;
+      padding: 16px;
+      background: rgba(255,255,255,0.02);
+      display: grid;
+      gap: 10px;
+    }
+
+    .feed-head,
+    .row-between,
+    .proto-top,
+    .memo-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .feed-title,
+    .proto-name,
+    .memo-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .feed-meta,
+    .proto-meta,
+    .memo-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+      margin-right: 5px;
+    }
+
+    .signal-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .signal-box {
+      border: 1px solid rgba(255,255,255,0.06);
+      background: rgba(12,17,29,0.5);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .signal-box .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .signal-box .value { margin-top: 6px; font-size: 18px; font-weight: 700; }
+
+    .table-wrap { overflow: auto; }
+    table.table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+    }
+    .table th {
+      text-align: left;
+      padding: 12px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      border-bottom: 1px solid rgba(148,163,184,0.14);
+      white-space: nowrap;
+    }
+    .table td {
+      padding: 14px 16px;
+      font-size: 14px;
+      border-bottom: 1px solid rgba(148,163,184,0.09);
+      vertical-align: top;
+    }
+    .table tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .proto-card {
+      display: grid;
+      gap: 14px;
+      min-height: 290px;
+    }
+
+    .score-ring {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: conic-gradient(var(--primary) calc(var(--score) * 1%), rgba(255,255,255,0.08) 0);
+      display: grid;
+      place-items: center;
+      padding: 6px;
+    }
+    .score-ring::before {
+      content: attr(data-score);
+      display: grid;
+      place-items: center;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--surface);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .trait-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .trait {
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 10px;
+      padding: 10px;
+      background: rgba(255,255,255,0.02);
+    }
+
+    .trait .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .trait .v { margin-top: 5px; font-weight: 700; }
+
+    .list-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      color: #dbeafe;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .chart-card canvas,
+    .mini-chart canvas,
+    .bar-canvas,
+    .heatmap-canvas {
+      width: 100%;
+      display: block;
+    }
+
+    .chart-card canvas { height: 280px; }
+    .mini-chart canvas { height: 190px; }
+
+    .legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .legend span { display: inline-flex; align-items: center; gap: 7px; }
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .risk-table td:first-child,
+    .risk-table th:first-child {
+      position: sticky;
+      left: 0;
+      background: linear-gradient(180deg, rgba(21,27,40,0.98), rgba(17,23,36,0.98));
+      z-index: 1;
+    }
+
+    .severity {
+      font-weight: 700;
+      font-size: 12px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid transparent;
+    }
+    .sev-high { color: var(--error); background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.18); }
+    .sev-med { color: var(--warning); background: rgba(245,158,11,0.12); border-color: rgba(245,158,11,0.18); }
+    .sev-low { color: var(--success); background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.18); }
+
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .matrix-cell {
+      min-height: 74px;
+      border-radius: 12px;
+      padding: 10px;
+      border: 1px solid rgba(255,255,255,0.06);
+      display: grid;
+      align-content: space-between;
+      gap: 8px;
+    }
+
+    .cell-empty { opacity: 0.35; }
+    .cell-low { background: rgba(16,185,129,0.08); }
+    .cell-med { background: rgba(245,158,11,0.08); }
+    .cell-high { background: rgba(239,68,68,0.1); }
+
+    .memo-card {
+      display: grid;
+      gap: 14px;
+    }
+
+    .memo-excerpt {
+      color: #d6deea;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .bullet-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .hidden { display: none !important; }
+
+    .page {
+      display: none;
+      gap: 18px;
+      animation: fadeIn 220ms ease;
+    }
+    .page.active { display: grid; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .mobile-tabs {
+      display: none;
+      position: sticky;
+      bottom: 0;
+      z-index: 20;
+      background: rgba(12,17,29,0.96);
+      border-top: 1px solid var(--border);
+      padding: 10px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      backdrop-filter: blur(12px);
+    }
+
+    .mobile-tab {
+      border: 1px solid rgba(255,255,255,0.06);
+      background: rgba(255,255,255,0.03);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 10px 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .mobile-tab.active {
+      color: #fff;
+      background: rgba(67,56,202,0.22);
+      border-color: rgba(99,102,241,0.3);
+    }
+
+    .footer-note {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+      padding-bottom: 20px;
+    }
+
+    :focus-visible {
+      outline: 2px solid #a5b4fc;
+      outline-offset: 2px;
+      border-radius: 8px;
+    }
+
+    @media (max-width: 1180px) {
+      .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-col, .three-col, .chart-grid, .memo-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 960px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar {
+        position: static;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .main { padding: 20px; }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .mobile-tabs { display: grid; }
+      .main { padding: 16px; }
+      .page-title { font-size: 28px; }
+      .metrics-grid,
+      .cards-grid,
+      .memo-grid,
+      .signal-grid,
+      .trait-grid,
+      .matrix-grid { grid-template-columns: 1fr; }
+      .topbar { flex-direction: column; }
+      .top-actions { justify-content: flex-start; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">PG</div>
+        <div class="brand-text">
+          <h1>ProtocolGenome</h1>
+          <p>Protocol Launch Intelligence</p>
+        </div>
+      </div>
+
+      <div>
+        <p class="nav-group-title">Research Views</p>
+        <nav class="nav" aria-label="Sidebar navigation">
+          <button class="nav-btn active" data-page="launch-feed">
+            <span class="nav-left">
+              <span class="nav-icon">◉</span>
+              <span class="nav-label-wrap">
+                <span class="nav-label">Launch Feed</span>
+                <span class="nav-sub">New protocol and chain events</span>
+              </span>
+            </span>
+            <span class="nav-count">24</span>
+          </button>
+          <button class="nav-btn" data-page="genome-cards">
+            <span class="nav-left">
+              <span class="nav-icon">▣</span>
+              <span class="nav-label-wrap">
+                <span class="nav-label">Genome Cards</span>
+                <span class="nav-sub">Condensed protocol profiles</span>
+              </span>
+            </span>
+            <span class="nav-count">9</span>
+          </button>
+          <button class="nav-btn" data-page="tokenomics-map">
+            <span class="nav-left">
+              <span class="nav-icon">◔</span>
+              <span class="nav-label-wrap">
+                <span class="nav-label">Tokenomics Map</span>
+                <span class="nav-sub">Supply, emissions, unlocks</span>
+              </span>
+            </span>
+            <span class="nav-count">17M</span>
+          </button>
+          <button class="nav-btn" data-page="risk-matrix">
+            <span class="nav-left">
+              <span class="nav-icon">△</span>
+              <span class="nav-label-wrap">
+                <span class="nav-label">Risk Matrix</span>
+                <span class="nav-sub">Threats, mitigations, trust</span>
+              </span>
+            </span>
+            <span class="nav-count">5</span>
+          </button>
+          <button class="nav-btn" data-page="research-memos">
+            <span class="nav-left">
+              <span class="nav-icon">✦</span>
+              <span class="nav-label-wrap">
+                <span class="nav-label">Research Memos</span>
+                <span class="nav-sub">Auto-generated analyst notes</span>
+              </span>
+            </span>
+            <span class="nav-count">12</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="side-card">
+        <p class="side-section-title">Agent Status</p>
+        <div class="status-stack">
+          <div class="agent-line">
+            <div class="agent-meta"><div class="agent-name">Launch Scanner</div><small>250k+ events/day</small></div>
+            <span class="badge badge-success">Live</span>
+          </div>
+          <div class="agent-line">
+            <div class="agent-meta"><div class="agent-name">Contract Snapshotter</div><small>ABI + bytecode capture</small></div>
+            <span class="badge badge-success">Syncing</span>
+          </div>
+          <div class="agent-line">
+            <div class="agent-meta"><div class="agent-name">Tokenomics Analyst</div><small>mimo-v2.5</small></div>
+            <span class="badge badge-info">Queued</span>
+          </div>
+          <div class="agent-line">
+            <div class="agent-meta"><div class="agent-name">Risk Mapper</div><small>mimo-v2.5pro</small></div>
+            <span class="badge badge-warning">Review</span>
+          </div>
+          <div class="agent-line">
+            <div class="agent-meta"><div class="agent-name">Research Copilot</div><small>Memo synthesis</small></div>
+            <span class="badge badge-primary">Drafting</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-card budget-box">
+        <p class="side-section-title">Daily Token Budget</p>
+        <div class="row-between">
+          <strong>17.0M target</strong>
+          <span class="tiny">11.8M consumed</span>
+        </div>
+        <div class="progress" aria-label="Token budget progress"><span style="width:69%"></span></div>
+        <div class="row-between helper">
+          <span>Projected weekly: 119M</span>
+          <span>Coverage: 100%</span>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="side-card">
+          <p class="side-section-title">System Notes</p>
+          <div class="helper">Deterministic routing short-circuits low-value events before LLM escalation. Full operator trace preserved for all routed actions.</div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="main-inner">
+        <header class="topbar">
+          <div>
+            <p class="page-kicker">Research Genome Atlas</p>
+            <h2 class="page-title">Protocol launch intelligence, organized for action.</h2>
+            <p class="page-summary">A dark, research-first prototype for monitoring newly launched DeFi protocols, reviewing token design, mapping exploit surfaces, and drafting memos from a coordinated 7-agent pipeline.</p>
+          </div>
+          <div class="top-actions">
+            <button class="btn btn-secondary">Replay Last 24h</button>
+            <button class="btn btn-ghost">Export Memo Pack</button>
+            <button class="btn btn-primary">Run Full Analysis</button>
+          </div>
+        </header>
+
+        <section class="metrics-grid" aria-label="Key metrics">
+          <article class="card metric-card">
+            <div class="metric-label">Normalized Events</div>
+            <div class="metric-value">104.2k</div>
+            <div class="metric-delta"><span class="badge badge-success">+12.4%</span><span class="subtle">vs prior day ingestion</span></div>
+          </article>
+          <article class="card metric-card">
+            <div class="metric-label">Protocols Escalated</div>
+            <div class="metric-value">184</div>
+            <div class="metric-delta"><span class="badge badge-info">31 reviewed</span><span class="subtle">high-signal events routed to LLM layer</span></div>
+          </article>
+          <article class="card metric-card">
+            <div class="metric-label">Critical Risk Flags</div>
+            <div class="metric-value">7</div>
+            <div class="metric-delta"><span class="badge badge-warning">2 unresolved</span><span class="subtle">governance concentration and pause authority</span></div>
+          </article>
+          <article class="card metric-card">
+            <div class="metric-label">Median Decision Latency</div>
+            <div class="metric-value">2.4s</div>
+            <div class="metric-delta"><span class="badge badge-success">Within target</span><span class="subtle">critical path SLA &lt; 3 seconds</span></div>
+          </article>
+        </section>
+
+        <section id="launch-feed" class="page active">
+          <div class="two-col">
+            <div class="card">
+              <div class="toolbar">
+                <div>
+                  <h3 class="section-title">Launch Feed</h3>
+                  <p class="section-subtitle">Realistic stream of new protocol launches, liquidity bootstraps, and deployment updates.</p>
+                </div>
+                <div class="filter-row">
+                  <span class="filter-chip active">All Events</span>
+                  <span class="filter-chip">EVM</span>
+                  <span class="filter-chip">Solana</span>
+                  <span class="filter-chip">High Signal</span>
+                </div>
+              </div>
+              <div class="feed-list" id="feedList"></div>
+            </div>
+            <div class="card">
+              <h3 class="section-title">Routing Summary</h3>
+              <p class="section-subtitle">Deterministic front layer filters noise, then escalates ambiguous or valuable launches.</p>
+              <div class="signal-grid" style="margin-top:16px;">
+                <div class="signal-box"><div class="label">Filtered</div><div class="value">103,981</div></div>
+                <div class="signal-box"><div class="label">Escalated</div><div class="value">184</div></div>
+                <div class="signal-box"><div class="label">Memo Ready</div><div class="value">39</div></div>
+                <div class="signal-box"><div class="label">Action Blocked</div><div class="value">11</div></div>
+              </div>
+              <div class="mini-chart" style="margin-top:20px;">
+                <canvas id="routingChart" width="560" height="200" aria-label="Routing chart"></canvas>
+              </div>
+              <div class="legend">
+                <span><i class="swatch" style="background:#4338CA"></i>Escalated to LLM</span>
+                <span><i class="swatch" style="background:#F59E0B"></i>Manual review</span>
+                <span><i class="swatch" style="background:#10B981"></i>Deterministic pass</span>
+              </div>
+              <div class="insight-list" style="margin-top:20px;">
+                <div class="feed-item">
+                  <div class="feed-title">What stands out</div>
+                  <div class="memo-excerpt">Most launches are auto-classified as wrappers, forks, or low-liquidity test deployments. The feed becomes valuable when the scanner detects fresh liquidity, unusual vesting, undeclared admin rights, or cross-chain expansion tied to incentives.</div>
+                </div>
+                <div class="feed-item">
+                  <div class="feed-title">Current bottleneck</div>
+                  <div class="memo-excerpt">Opportunity ranking is not saturated. Tokenomics analysis is the main queue driver because unlock interpretation and incentive loops still require deeper reasoning.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="genome-cards" class="page">
+          <div class="card">
+            <div class="toolbar">
+              <div>
+                <h3 class="section-title">Genome Cards</h3>
+                <p class="section-subtitle">Compact research cards that summarize launch timing, chain exposure, token design, risk posture, and analyst confidence.</p>
+              </div>
+              <div class="segmented">
+                <span class="pill active">Top Opportunity</span>
+                <span class="pill">New This Week</span>
+                <span class="pill">Highest Risk</span>
+              </div>
+            </div>
+            <div class="cards-grid" id="genomeCards"></div>
+          </div>
+        </section>
+
+        <section id="tokenomics-map" class="page">
+          <div class="chart-grid">
+            <article class="card chart-card">
+              <div class="toolbar">
+                <div>
+                  <h3 class="section-title">Token Allocation Map</h3>
+                  <p class="section-subtitle">Distribution across community, investors, treasury, team, and ecosystem incentives.</p>
+                </div>
+                <span class="badge badge-primary">Protocol set: 6 tracked launches</span>
+              </div>
+              <canvas id="allocationChart" width="820" height="320"></canvas>
+              <div class="legend">
+                <span><i class="swatch" style="background:#4338CA"></i>Community / Airdrop</span>
+                <span><i class="swatch" style="background:#6366F1"></i>Treasury</span>
+                <span><i class="swatch" style="background:#F59E0B"></i>Team / Contributors</span>
+                <span><i class="swatch" style="background:#3B82F6"></i>Investors</span>
+                <span><i class="swatch" style="background:#10B981"></i>Liquidity / Ecosystem</span>
+              </div>
+            </article>
+            <article class="card chart-card">
+              <div class="toolbar">
+                <div>
+                  <h3 class="section-title">Unlock and Emission Curve</h3>
+                  <p class="section-subtitle">Illustrative monthly unlocks across the current protocol cohort.</p>
+                </div>
+                <span class="badge badge-warning">Q3 unlock hump</span>
+              </div>
+              <canvas id="unlockChart" width="820" height="320"></canvas>
+              <div class="legend">
+                <span><i class="swatch" style="background:#4338CA"></i>Core unlocks</span>
+                <span><i class="swatch" style="background:#F59E0B"></i>Liquidity mining emissions</span>
+              </div>
+            </article>
+          </div>
+          <div class="three-col">
+            <article class="card">
+              <h3 class="section-title">Supply Design Notes</h3>
+              <ul class="bullet-list" style="margin-top:14px;">
+                <li>Median circulating at TGE remains low at 14-18%, amplifying discovery volatility.</li>
+                <li>Incentive-heavy launches show faster TVL formation but weaker durability after week six.</li>
+                <li>Protocols with gradual treasury unlocks and transparent onchain emissions score best on explainability.</li>
+                <li>Investor cliffs are concentrated around month 9-12 in the current sample set.</li>
+              </ul>
+            </article>
+            <article class="card mini-chart">
+              <h3 class="section-title">TGE Float by Protocol</h3>
+              <canvas id="floatChart" width="420" height="220"></canvas>
+            </article>
+            <article class="card mini-chart">
+              <h3 class="section-title">Incentive Intensity</h3>
+              <canvas id="intensityChart" width="420" height="220"></canvas>
+            </article>
+          </div>
+        </section>
+
+        <section id="risk-matrix" class="page">
+          <div class="two-col">
+            <article class="card">
+              <div class="toolbar">
+                <div>
+                  <h3 class="section-title">Risk Matrix</h3>
+                  <p class="section-subtitle">Cross-protocol table for exploit surface, governance concentration, data quality, and operational readiness.</p>
+                </div>
+                <span class="badge badge-error">7 critical flags</span>
+              </div>
+              <div class="table-wrap">
+                <table class="table risk-table">
+                  <thead>
+                    <tr>
+                      <th>Protocol</th>
+                      <th>Smart Contract</th>
+                      <th>Governance</th>
+                      <th>Liquidity</th>
+                      <th>Oracle / Data</th>
+                      <th>Ops Maturity</th>
+                      <th>Mitigation</th>
+                    </tr>
+                  </thead>
+                  <tbody id="riskTableBody"></tbody>
+                </table>
+              </div>
+            </article>
+            <article class="card">
+              <h3 class="section-title">Likelihood × Impact Grid</h3>
+              <p class="section-subtitle">Clustering of current launch cohort across severity bands.</p>
+              <div class="matrix-grid" id="impactGrid" style="margin-top:16px;"></div>
+              <div class="legend" style="margin-top:14px;">
+                <span><i class="swatch" style="background:rgba(16,185,129,0.65)"></i>Low severity</span>
+                <span><i class="swatch" style="background:rgba(245,158,11,0.65)"></i>Medium severity</span>
+                <span><i class="swatch" style="background:rgba(239,68,68,0.65)"></i>High severity</span>
+              </div>
+              <div class="feed-item" style="margin-top:20px;">
+                <div class="feed-title">PRD-aligned mitigation themes</div>
+                <ul class="bullet-list">
+                  <li>Budget caps and deterministic short-circuiting reduce excessive token burn.</li>
+                  <li>Approval gates, simulation, and circuit breakers reduce wrong autonomous action risk.</li>
+                  <li>Source ranking and reconciliation layers reduce data inconsistency across indexers and docs.</li>
+                  <li>Opinionated research views reduce dashboard complexity for operators.</li>
+                  <li>Fallback routes and retries maintain degraded-mode resilience during infrastructure stress.</li>
+                </ul>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="research-memos" class="page">
+          <div class="memo-grid" id="memoGrid"></div>
+        </section>
+
+        <div class="footer-note">Single-file prototype with embedded CSS and JavaScript, built from the ProtocolGenome PRD and design system. No external dependencies. Sample data is synthetic but structured to feel operationally realistic.</div>
+      </div>
+    </main>
+  </div>
+
+  <div class="mobile-tabs" aria-label="Mobile navigation">
+    <button class="mobile-tab active" data-page="launch-feed">Feed</button>
+    <button class="mobile-tab" data-page="genome-cards">Cards</button>
+    <button class="mobile-tab" data-page="tokenomics-map">Tokenomics</button>
+    <button class="mobile-tab" data-page="risk-matrix">Risk</button>
+    <button class="mobile-tab" data-page="research-memos">Memos</button>
+  </div>
+
+  <script>
+    const feedData = [
+      {
+        protocol: 'Arcade Credit',
+        event: 'Liquidity bootstrap pool opened on Base with ve-style emissions and 9.8M USD initial depth.',
+        chain: 'Base', category: 'Lending', time: '18 min ago', signal: 'High Signal', confidence: 0.92,
+        metrics: { tvl: '$9.8M', fdv: '$118M', float: '16%', admin: '2/4 multisig' },
+        notes: 'Escalated due to concentrated treasury voting power and unusually fast reward ramp in week one.'
+      },
+      {
+        protocol: 'NacreX',
+        event: 'Perpetuals venue deployed new contracts on Arbitrum and listed a points-to-token migration schedule.',
+        chain: 'Arbitrum', category: 'Perps', time: '46 min ago', signal: 'Review', confidence: 0.88,
+        metrics: { tvl: '$21.3M', fdv: '$240M', float: '11%', admin: 'Upgradeable proxy' },
+        notes: 'Reward logic is transparent, but admin pause authority and delayed audit publication require review.'
+      },
+      {
+        protocol: 'HarborSwap',
+        event: 'DEX launch with concentrated liquidity vaults, recycled fork architecture, and 1.2M USD seeded liquidity.',
+        chain: 'Blast', category: 'DEX', time: '1h ago', signal: 'Filtered+', confidence: 0.73,
+        metrics: { tvl: '$1.2M', fdv: '$44M', float: '22%', admin: 'EOA + timelock' },
+        notes: 'Low novelty but meaningful emissions skew; routed because team wallet controls rebate parameters.'
+      },
+      {
+        protocol: 'Delta Grove',
+        event: 'Liquid staking protocol introduced restaking router with offchain operator list and insurance reserve claims.',
+        chain: 'Ethereum', category: 'Restaking', time: '2h ago', signal: 'High Signal', confidence: 0.95,
+        metrics: { tvl: '$48.7M', fdv: '$310M', float: '14%', admin: '3/5 multisig' },
+        notes: 'Strong docs and operator transparency. Escalated for dependency risk on external slashing assumptions.'
+      },
+      {
+        protocol: 'Cinder Market',
+        event: 'Prediction market beta launched with points farming and retroactive fee rebate program.',
+        chain: 'Polygon', category: 'Predictions', time: '3h ago', signal: 'Watch', confidence: 0.79,
+        metrics: { tvl: '$3.4M', fdv: '$72M', float: '19%', admin: '2/3 multisig' },
+        notes: 'Docs are concise but governance path remains underspecified and treasury policy is opaque.'
+      },
+      {
+        protocol: 'Quarry Finance',
+        event: 'Cross-chain money market deployed to Solana EVM bridge zone with dual-token incentive schedule.',
+        chain: 'Solana', category: 'Money Market', time: '4h ago', signal: 'Review', confidence: 0.83,
+        metrics: { tvl: '$6.1M', fdv: '$96M', float: '13%', admin: 'Guardian pause' },
+        notes: 'Interesting composability story, but bridge trust assumptions dominate early risk scoring.'
+      }
+    ];
+
+    const genomeData = [
+      {
+        name: 'Arcade Credit', ticker: 'ARC', chain: 'Base', thesis: 'Yield-bearing collateral marketplace with aggressive launch incentives and good docs discipline.', score: 84,
+        stage: 'Live', risk: 'Medium', model: 'mimo-v2.5pro', tags: ['Lending', 'veToken', 'High TVL'],
+        traits: { 'FDV': '$118M', 'Circ. Float': '16%', 'Audit': '2 reports', 'Governance': 'Token + multisig' }
+      },
+      {
+        name: 'Delta Grove', ticker: 'DGR', chain: 'Ethereum', thesis: 'Restaking-adjacent protocol with strong operator transparency and sophisticated insurance semantics.', score: 88,
+        stage: 'Escalated', risk: 'Medium', model: 'mimo-v2.5pro', tags: ['Restaking', 'Insurance', 'Operator Layer'],
+        traits: { 'FDV': '$310M', 'Circ. Float': '14%', 'Audit': '1 report', 'Governance': 'Council + token' }
+      },
+      {
+        name: 'NacreX', ticker: 'NCX', chain: 'Arbitrum', thesis: 'Perpetuals venue with credible growth path but material governance and admin-centralization concerns.', score: 78,
+        stage: 'Review', risk: 'High', model: 'mimo-v2.5pro', tags: ['Perps', 'Points', 'Upgradeable'],
+        traits: { 'FDV': '$240M', 'Circ. Float': '11%', 'Audit': 'Pending public', 'Governance': 'Foundation-heavy' }
+      },
+      {
+        name: 'HarborSwap', ticker: 'HBR', chain: 'Blast', thesis: 'Fork-derived DEX with rebate mechanics that may attract mercenary liquidity ahead of sustainable volume.', score: 65,
+        stage: 'Tracked', risk: 'Medium', model: 'mimo-v2.5', tags: ['DEX', 'Fork', 'Vaults'],
+        traits: { 'FDV': '$44M', 'Circ. Float': '22%', 'Audit': 'Inherited', 'Governance': 'EOA + timelock' }
+      },
+      {
+        name: 'Cinder Market', ticker: 'CDR', chain: 'Polygon', thesis: 'Prediction market design is thoughtful, but launch package lacks enough hard operator detail to price trust.', score: 71,
+        stage: 'Draft Memo', risk: 'Medium', model: 'mimo-v2.5', tags: ['Predictions', 'Points', 'Fees'],
+        traits: { 'FDV': '$72M', 'Circ. Float': '19%', 'Audit': 'Not disclosed', 'Governance': 'Multisig-led' }
+      },
+      {
+        name: 'Quarry Finance', ticker: 'QRY', chain: 'Solana', thesis: 'Cross-domain money market with strong novelty but the bridge layer remains the primary determinant of risk-adjusted appeal.', score: 74,
+        stage: 'Researching', risk: 'High', model: 'mimo-v2.5pro', tags: ['Money Market', 'Cross-chain', 'Bridge'],
+        traits: { 'FDV': '$96M', 'Circ. Float': '13%', 'Audit': '1 report', 'Governance': 'Guardian + token' }
+      }
+    ];
+
+    const riskRows = [
+      { protocol: 'Arcade Credit', sc: 'Medium', gov: 'High', liq: 'Low', oracle: 'Medium', ops: 'Low', mitigation: 'Add timelocked parameter changes and widen signer set before incentives scale.' },
+      { protocol: 'Delta Grove', sc: 'Medium', gov: 'Medium', liq: 'Low', oracle: 'Medium', ops: 'Low', mitigation: 'Formalize operator slashing assumptions and publish fallback queue procedures.' },
+      { protocol: 'NacreX', sc: 'High', gov: 'High', liq: 'Medium', oracle: 'Low', ops: 'Medium', mitigation: 'Remove unilateral pause powers, publish audit, and cap emergency overrides.' },
+      { protocol: 'HarborSwap', sc: 'Medium', gov: 'Medium', liq: 'High', oracle: 'Low', ops: 'Medium', mitigation: 'Increase sticky liquidity incentives and shift fee controls to timelock.' },
+      { protocol: 'Cinder Market', sc: 'Low', gov: 'Medium', liq: 'Medium', oracle: 'Medium', ops: 'Medium', mitigation: 'Disclose treasury governance process and indexer failure fallback plan.' },
+      { protocol: 'Quarry Finance', sc: 'Medium', gov: 'Medium', liq: 'Medium', oracle: 'High', ops: 'High', mitigation: 'Reduce bridge dependence or harden proofs before broad collateral onboarding.' }
+    ];
+
+    const memoData = [
+      {
+        title: 'Arcade Credit initial memo',
+        status: 'Ready for IC',
+        date: 'Today, 09:40 UTC',
+        confidence: '0.91',
+        summary: 'Arcade Credit combines a familiar collateral marketplace with a disciplined research surface. The standout concern is governance concentration: treasury voting rights and parameter management remain tightly held at launch while incentives turn on quickly.',
+        bullets: [
+          'Strong doc quality and full ABI exposure increase analyst confidence.',
+          'TGE float is modest, so price discovery may overstate product-market validation.',
+          'If signer decentralization improves, the protocol moves into top-tier watchlist territory.'
+        ]
+      },
+      {
+        title: 'Delta Grove restaking dependency memo',
+        status: 'Under review',
+        date: 'Today, 08:15 UTC',
+        confidence: '0.94',
+        summary: 'Delta Grove is among the highest-signal launches in the current cohort because it pairs real operational detail with clear incentive logic. Risk is not hidden in contracts alone; it is embedded in operator assumptions and insurance semantics that users may not fully internalize.',
+        bullets: [
+          'Insurance reserve logic is coherent but scenario disclosure remains thin.',
+          'Operator transparency is above average relative to the current launch set.',
+          'Dependency mapping should be refreshed if external slashing conditions change.'
+        ]
+      },
+      {
+        title: 'NacreX governance concentration brief',
+        status: 'Escalated',
+        date: 'Today, 06:55 UTC',
+        confidence: '0.86',
+        summary: 'NacreX shows clear commercial ambition, but the protocol still leans on centralized admin controls more than its public launch messaging suggests. The product may attract flow quickly, yet operator trust remains the gating variable for a cleaner opportunity score.',
+        bullets: [
+          'Foundation influence remains high relative to token float.',
+          'Upgradeability design is flexible but under-explained.',
+          'The protocol could rerate positively after audit publication and emergency role narrowing.'
+        ]
+      },
+      {
+        title: 'Cohort snapshot: launch season week 3',
+        status: 'Published internally',
+        date: 'Yesterday, 21:10 UTC',
+        confidence: '0.89',
+        summary: 'Week 3 launches continue to favor low-float, incentive-heavy designs with strong narrative packaging. Across the cohort, the key differentiator is not novelty alone but how transparently teams expose unlock schedules, signer rights, and fallback operations.',
+        bullets: [
+          'Perps and lending launches dominate high-signal queues.',
+          'Treasury opacity remains a recurring downgrade factor.',
+          'Cross-chain expansion increases upside narratives while also magnifying trust assumptions.'
+        ]
+      }
+    ];
+
+    const allocationSeries = {
+      labels: ['Arcade', 'Delta', 'NacreX', 'Harbor', 'Cinder', 'Quarry'],
+      categories: [
+        { key: 'Community', color: '#4338CA', values: [22, 18, 14, 28, 24, 19] },
+        { key: 'Treasury', color: '#6366F1', values: [20, 24, 22, 18, 20, 21] },
+        { key: 'Team', color: '#F59E0B', values: [18, 20, 24, 16, 19, 20] },
+        { key: 'Investors', color: '#3B82F6', values: [25, 21, 28, 14, 17, 23] },
+        { key: 'Ecosystem', color: '#10B981', values: [15, 17, 12, 24, 20, 17] }
+      ]
+    };
+
+    const unlockSeries = {
+      labels: ['M1','M2','M3','M4','M5','M6','M7','M8','M9','M10','M11','M12'],
+      core: [2,3,4,5,6,7,7,8,11,12,13,14],
+      emissions: [8,8,7,7,6,6,5,5,4,4,3,3]
+    };
+
+    const floatSeries = { labels: ['ARC','DGR','NCX','HBR','CDR','QRY'], values: [16,14,11,22,19,13] };
+    const intensitySeries = { labels: ['ARC','DGR','NCX','HBR','CDR','QRY'], values: [82,61,76,88,69,72] };
+    const routingSeries = {
+      labels: ['00h','04h','08h','12h','16h','20h'],
+      pass: [21,18,24,19,26,22],
+      escalated: [4,3,5,6,7,5],
+      review: [1,1,2,2,3,2]
+    };
+
+    const pageMeta = {
+      'launch-feed': {
+        kicker: 'Research Genome Atlas',
+        title: 'Protocol launch intelligence, organized for action.',
+        summary: 'A dark, research-first prototype for monitoring newly launched DeFi protocols, reviewing token design, mapping exploit surfaces, and drafting memos from a coordinated 7-agent pipeline.'
+      },
+      'genome-cards': {
+        kicker: 'Compact Protocol Profiles',
+        title: 'Genome cards for rapid protocol comparison.',
+        summary: 'Condensed protocol snapshots combine launch context, token design, governance, and model-routed analyst confidence into a single operator-friendly card.'
+      },
+      'tokenomics-map': {
+        kicker: 'Supply and Incentive Analysis',
+        title: 'Tokenomics mapped for emissions, float, and unlock pressure.',
+        summary: 'Visual summaries help operators compare launch cohorts by supply composition, vesting cadence, and incentive intensity before opportunity ranking.'
+      },
+      'risk-matrix': {
+        kicker: 'Trust and Failure Surfaces',
+        title: 'Risk matrix for exploit surface and governance concentration.',
+        summary: 'A research-first grid aligns with the PRD risk mitigation framework: budget caps, approvals, reconciliation, degraded mode, and explainable operator traces.'
+      },
+      'research-memos': {
+        kicker: 'Research Copilot Output',
+        title: 'Draft memos synthesized from the protocol genome.',
+        summary: 'Research Copilot converts structured launch, tokenomics, quality, and risk signals into readable internal memos for investment and operations teams.'
+      }
+    };
+
+    function severityClass(level) {
+      if (level === 'High') return 'sev-high';
+      if (level === 'Medium') return 'sev-med';
+      return 'sev-low';
+    }
+
+    function renderFeed() {
+      const root = document.getElementById('feedList');
+      root.innerHTML = feedData.map(item => `
+        <article class="feed-item">
+          <div class="feed-head">
+            <div>
+              <h4 class="feed-title">${item.protocol}</h4>
+              <div class="feed-meta">
+                <span>${item.category}</span>
+                <span>• ${item.chain}</span>
+                <span>• ${item.time}</span>
+                <span>• Confidence ${Math.round(item.confidence * 100)}%</span>
+              </div>
+            </div>
+            <span class="badge ${item.signal === 'High Signal' ? 'badge-success' : item.signal === 'Review' ? 'badge-warning' : 'badge-info'}">${item.signal}</span>
+          </div>
+          <div class="memo-excerpt">${item.event}</div>
+          <div class="signal-grid">
+            <div class="signal-box"><div class="label">TVL</div><div class="value">${item.metrics.tvl}</div></div>
+            <div class="signal-box"><div class="label">FDV</div><div class="value">${item.metrics.fdv}</div></div>
+            <div class="signal-box"><div class="label">TGE Float</div><div class="value">${item.metrics.float}</div></div>
+            <div class="signal-box"><div class="label">Admin</div><div class="value" style="font-size:15px;">${item.metrics.admin}</div></div>
+          </div>
+          <div class="subtle">${item.notes}</div>
+        </article>
+      `).join('');
+    }
+
+    function renderGenomeCards() {
+      const root = document.getElementById('genomeCards');
+      root.innerHTML = genomeData.map(item => `
+        <article class="card proto-card">
+          <div class="proto-top">
+            <div>
+              <div class="proto-name">${item.name}</div>
+              <div class="proto-meta">
+                <span>${item.ticker}</span>
+                <span>• ${item.chain}</span>
+                <span>• ${item.model}</span>
+              </div>
+            </div>
+            <div class="score-ring" style="--score:${item.score}" data-score="${item.score}"></div>
+          </div>
+          <div class="list-inline">
+            <span class="badge ${item.stage === 'Live' ? 'badge-success' : item.stage === 'Escalated' ? 'badge-info' : item.stage === 'Review' ? 'badge-warning' : 'badge-primary'}">${item.stage}</span>
+            <span class="badge ${item.risk === 'High' ? 'badge-error' : 'badge-warning'}">${item.risk} Risk</span>
+          </div>
+          <div class="memo-excerpt">${item.thesis}</div>
+          <div class="trait-grid">
+            ${Object.entries(item.traits).map(([k,v]) => `<div class="trait"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('')}
+          </div>
+          <div class="list-inline">
+            ${item.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderRiskTable() {
+      const root = document.getElementById('riskTableBody');
+      root.innerHTML = riskRows.map(row => `
+        <tr>
+          <td><strong>${row.protocol}</strong></td>
+          <td><span class="severity ${severityClass(row.sc)}">${row.sc}</span></td>
+          <td><span class="severity ${severityClass(row.gov)}">${row.gov}</span></td>
+          <td><span class="severity ${severityClass(row.liq)}">${row.liq}</span></td>
+          <td><span class="severity ${severityClass(row.oracle)}">${row.oracle}</span></td>
+          <td><span class="severity ${severityClass(row.ops)}">${row.ops}</span></td>
+          <td class="subtle">${row.mitigation}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderImpactGrid() {
+      const root = document.getElementById('impactGrid');
+      const cells = [
+        ['1×1', '2 protocols', 'cell-low'], ['1×2', '1 protocol', 'cell-low'], ['1×3', '0', 'cell-empty'], ['1×4', '0', 'cell-empty'], ['1×5', '0', 'cell-empty'],
+        ['2×1', '0', 'cell-empty'], ['2×2', '2 protocols', 'cell-low'], ['2×3', '1 protocol', 'cell-med'], ['2×4', '0', 'cell-empty'], ['2×5', '0', 'cell-empty'],
+        ['3×1', '0', 'cell-empty'], ['3×2', '1 protocol', 'cell-med'], ['3×3', '2 protocols', 'cell-med'], ['3×4', '1 protocol', 'cell-high'], ['3×5', '0', 'cell-empty'],
+        ['4×1', '0', 'cell-empty'], ['4×2', '0', 'cell-empty'], ['4×3', '1 protocol', 'cell-high'], ['4×4', '1 protocol', 'cell-high'], ['4×5', '0', 'cell-empty'],
+        ['5×1', '0', 'cell-empty'], ['5×2', '0', 'cell-empty'], ['5×3', '0', 'cell-empty'], ['5×4', '1 protocol', 'cell-high'], ['5×5', '1 protocol', 'cell-high']
+      ];
+      root.innerHTML = cells.map(([axis,count,klass]) => `
+        <div class="matrix-cell ${klass}">
+          <strong>${axis}</strong>
+          <span class="tiny">${count}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderMemos() {
+      const root = document.getElementById('memoGrid');
+      root.innerHTML = memoData.map(memo => `
+        <article class="card memo-card">
+          <div class="memo-head">
+            <div>
+              <div class="memo-title">${memo.title}</div>
+              <div class="memo-meta">
+                <span>${memo.date}</span>
+                <span>• Confidence ${memo.confidence}</span>
+              </div>
+            </div>
+            <span class="badge ${memo.status.includes('Escalated') ? 'badge-error' : memo.status.includes('review') || memo.status.includes('Review') ? 'badge-warning' : memo.status.includes('Published') ? 'badge-info' : 'badge-success'}">${memo.status}</span>
+          </div>
+          <div class="memo-excerpt">${memo.summary}</div>
+          <ul class="bullet-list">
+            ${memo.bullets.map(point => `<li>${point}</li>`).join('')}
+          </ul>
+          <div class="list-inline">
+            <span class="tag">Generated by Research Copilot</span>
+            <span class="tag">Trace-linked to launch + risk data</span>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function setupNavigation() {
+      const navButtons = [...document.querySelectorAll('.nav-btn')];
+      const mobileTabs = [...document.querySelectorAll('.mobile-tab')];
+      const pages = [...document.querySelectorAll('.page')];
+      const kicker = document.querySelector('.page-kicker');
+      const title = document.querySelector('.page-title');
+      const summary = document.querySelector('.page-summary');
+
+      function activate(pageId) {
+        pages.forEach(page => page.classList.toggle('active', page.id === pageId));
+        navButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.page === pageId));
+        mobileTabs.forEach(btn => btn.classList.toggle('active', btn.dataset.page === pageId));
+        const meta = pageMeta[pageId];
+        if (meta) {
+          kicker.textContent = meta.kicker;
+          title.textContent = meta.title;
+          summary.textContent = meta.summary;
+        }
+      }
+
+      [...navButtons, ...mobileTabs].forEach(btn => {
+        btn.addEventListener('click', () => activate(btn.dataset.page));
+      });
+    }
+
+    function setupCanvas(canvas) {
+      const ratio = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const width = rect.width || canvas.width;
+      const height = rect.height || canvas.height;
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      const ctx = canvas.getContext('2d');
+      ctx.scale(ratio, ratio);
+      return { ctx, width, height };
+    }
+
+    function drawAxes(ctx, width, height, opts = {}) {
+      const { left = 44, right = 12, top = 16, bottom = 28, grid = 4 } = opts;
+      ctx.strokeStyle = 'rgba(148,163,184,0.10)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= grid; i++) {
+        const y = top + ((height - top - bottom) / grid) * i;
+        ctx.beginPath();
+        ctx.moveTo(left, y);
+        ctx.lineTo(width - right, y);
+        ctx.stroke();
+      }
+      return { left, right, top, bottom, plotW: width - left - right, plotH: height - top - bottom };
+    }
+
+    function drawRoutingChart() {
+      const canvas = document.getElementById('routingChart');
+      const { ctx, width, height } = setupCanvas(canvas);
+      ctx.clearRect(0,0,width,height);
+      const area = drawAxes(ctx, width, height, { left: 36, right: 10, top: 12, bottom: 24, grid: 4 });
+      const max = 30;
+      const xStep = area.plotW / (routingSeries.labels.length - 1);
+
+      function plotLine(values, color) {
+        ctx.beginPath();
+        values.forEach((v, i) => {
+          const x = area.left + xStep * i;
+          const y = area.top + area.plotH - (v / max) * area.plotH;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+        values.forEach((v, i) => {
+          const x = area.left + xStep * i;
+          const y = area.top + area.plotH - (v / max) * area.plotH;
+          ctx.beginPath();
+          ctx.arc(x, y, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.fill();
+        });
+      }
+
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '12px Inter, sans-serif';
+      routingSeries.labels.forEach((label, i) => {
+        const x = area.left + xStep * i;
+        ctx.fillText(label, x - 10, height - 6);
+      });
+
+      plotLine(routingSeries.pass, '#10B981');
+      plotLine(routingSeries.escalated, '#4338CA');
+      plotLine(routingSeries.review, '#F59E0B');
+    }
+
+    function drawStackedBarChart() {
+      const canvas = document.getElementById('allocationChart');
+      const { ctx, width, height } = setupCanvas(canvas);
+      ctx.clearRect(0,0,width,height);
+      const area = drawAxes(ctx, width, height, { left: 44, right: 16, top: 18, bottom: 30, grid: 5 });
+      const barGroup = area.plotW / allocationSeries.labels.length;
+      const barWidth = Math.min(48, barGroup * 0.5);
+
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '12px Inter, sans-serif';
+      for (let p = 0; p <= 100; p += 20) {
+        const y = area.top + area.plotH - (p / 100) * area.plotH;
+        ctx.fillText(p + '%', 8, y + 4);
+      }
+
+      allocationSeries.labels.forEach((label, i) => {
+        let currentY = area.top + area.plotH;
+        allocationSeries.categories.forEach(cat => {
+          const val = cat.values[i];
+          const h = (val / 100) * area.plotH;
+          ctx.fillStyle = cat.color;
+          ctx.fillRect(area.left + i * barGroup + (barGroup - barWidth) / 2, currentY - h, barWidth, h);
+          currentY -= h;
+        });
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText(label, area.left + i * barGroup + (barGroup - barWidth) / 2 + 2, height - 8);
+      });
+    }
+
+    function drawDualLineChart() {
+      const canvas = document.getElementById('unlockChart');
+      const { ctx, width, height } = setupCanvas(canvas);
+      ctx.clearRect(0,0,width,height);
+      const area = drawAxes(ctx, width, height, { left: 40, right: 14, top: 16, bottom: 30, grid: 4 });
+      const max = 16;
+      const xStep = area.plotW / (unlockSeries.labels.length - 1);
+
+      function line(values, color, fill=false) {
+        ctx.beginPath();
+        values.forEach((v, i) => {
+          const x = area.left + xStep * i;
+          const y = area.top + area.plotH - (v / max) * area.plotH;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+        if (fill) {
+          ctx.lineTo(area.left + xStep * (values.length - 1), area.top + area.plotH);
+          ctx.lineTo(area.left, area.top + area.plotH);
+          ctx.closePath();
+          ctx.fillStyle = color + '20';
+          ctx.fill();
+        }
+      }
+
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '12px Inter, sans-serif';
+      unlockSeries.labels.forEach((label, i) => {
+        const x = area.left + xStep * i;
+        ctx.fillText(label, x - 8, height - 8);
+      });
+      line(unlockSeries.core, '#4338CA', true);
+      line(unlockSeries.emissions, '#F59E0B', false);
+    }
+
+    function drawMiniBars(canvasId, series, color) {
+      const canvas = document.getElementById(canvasId);
+      const { ctx, width, height } = setupCanvas(canvas);
+      ctx.clearRect(0,0,width,height);
+      const area = drawAxes(ctx, width, height, { left: 34, right: 10, top: 14, bottom: 28, grid: 4 });
+      const max = Math.max(...series.values) + 5;
+      const gap = 14;
+      const bw = (area.plotW - gap * (series.values.length - 1)) / series.values.length;
+      ctx.font = '12px Inter, sans-serif';
+      ctx.fillStyle = '#94A3B8';
+      series.values.forEach((v, i) => {
+        const x = area.left + i * (bw + gap);
+        const h = (v / max) * area.plotH;
+        const y = area.top + area.plotH - h;
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y, bw, h);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText(series.labels[i], x, height - 8);
+        ctx.fillText(String(v), x + 2, y - 6);
+      });
+    }
+
+    function renderAllCharts() {
+      drawRoutingChart();
+      drawStackedBarChart();
+      drawDualLineChart();
+      drawMiniBars('floatChart', floatSeries, '#6366F1');
+      drawMiniBars('intensityChart', intensitySeries, '#F59E0B');
+    }
+
+    function init() {
+      renderFeed();
+      renderGenomeCards();
+      renderRiskTable();
+      renderImpactGrid();
+      renderMemos();
+      setupNavigation();
+      renderAllCharts();
+      window.addEventListener('resize', renderAllCharts);
+    }
+
+    init();
+  </script>
+</body>
+</html>
